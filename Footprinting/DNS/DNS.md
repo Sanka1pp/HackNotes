@@ -67,4 +67,30 @@ TFTP is a simple file transfer protocol using UDP without user authentication, s
  - [ ] `prompt off, recurse on, wget *` : Download everything recursively in the pwd without prompting
  - [ ] `wget -m --no-passive ftp://anonymous:anonymous@10.11.12.13` : Download All Available Files
  - [ ] `touch test.txt, put test.txt` : Check if we can write to the FTP server (if yes then web based RCE possible if FTP maps to Webroot on webserver)
+---
+
+## vsFTPd Overview
+
+- **Default Config**: `/etc/vsftpd.conf`
+- **Install Command**:
+    ```bash
+    sudo apt install vsftpd
+    ```
+---
+### FTP Access Restrictions
+
+- **Deny Users**: `/etc/ftpusers`
+---
+### Dangerous Settings for Anonymous Access
+
+| Setting                             | Description                              |
+|-------------------------------------|------------------------------------------|
+| `anonymous_enable=YES`              | Allow anonymous login?                  |
+| `anon_upload_enable=YES`            | Allow uploads by anonymous users?       |
+| `anon_mkdir_write_enable=YES`       | Allow directory creation by anonymous?   |
+| `no_anon_password=YES`              | Skip password for anonymous users?      |
+| `anon_root=/home/username/ftp`      | Directory for anonymous access.         |
+| `write_enable=YES`                  | Allow FTP commands for all users.       |
+
+---
 
