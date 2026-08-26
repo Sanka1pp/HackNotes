@@ -1,4 +1,66 @@
-# Ligolo-ng - Multi-Hop / Double-Pivot Operator Notes
+# Ligolo-ng - Double-Pivot / Multi-Hop Operator Notes
+
+![Ligolo-ng Multi-Hop](../Assets/ChatGPT%20Image%20Aug%2027,%202026,%2012_38_11%20AM.png)
+
+## Scenario
+
+You have obtained an initial foothold on a semi-exposed DMZ host (`PH1`).
+
+`PH1` is multi-homed: it can communicate with an internal subnet that is not directly reachable from your Attack Box.
+
+A second compromised host (`PH2`) exists on that internal subnet. `PH2` is also multi-homed and provides access to a deeper, firewalled subnet containing your final target.
+
+Your Attack Box cannot directly reach either internal subnet.
+
+### Objective
+
+Build a chained Layer-3 tunnel path:
+
+Attack Box → PH1 → PH2 → Target Network
+
+The key challenge is that PH2 cannot connect directly to the Ligolo-ng proxy. Its agent must connect through a listener established on PH1.
+
+Each independent Ligolo-ng tunnel uses its own TUN interface:
+
+- PH1 → `ligolo` → SUBNET 1
+- PH2 → `ligolo2` → SUBNET 2
+
+The same pattern can be repeated for additional pivots.
+
+### Starting Conditions
+
+You already have:
+
+- A shell on PH1
+- Access to PH2 through PH1
+- Knowledge of the internal networks reachable from each pivot
+- Ligolo-ng proxy and the appropriate agent binaries
+
+You do not have:
+
+- Direct Attack Box → SUBNET 1 connectivity
+- Direct Attack Box → SUBNET 2 connectivity
+- Direct PH2 → Ligolo proxy connectivity
+
+### Objective State
+
+```text
+Before:
+
+ATTACK BOX
+    X
+    └── SUBNET 1 ── PH1 ── SUBNET 2 ── PH2 ── TARGET
+
+
+After:
+
+ATTACK BOX
+    │
+    ├── ligolo  ── SUBNET 1 ── PH1
+    │
+    └── ligolo2 ── SUBNET 2 ── PH2 ── TARGET
+```
+---
 
 ## 1. Acquire Binaries
 
@@ -301,6 +363,12 @@ Verify:
 ```bash
 ping -c 2 <TARGET_IP>
 ```
+---
+## Visual Topology Reference
+
+The diagram below shows the relationship between the Attack Box, pivot hosts, listeners, TUN interfaces, routed subnets, and the target network.
+
+![Ligolo-ng Multi-Hop Pivot Map](../Assets/ChatGPT%20Image%20Aug%2027,%202026,%2012_43_58%20AM.png)
 
 ---
 
