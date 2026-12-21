@@ -378,20 +378,11 @@ ERROR 2026 (HY000): TLS/SSL error: SSL is required, but the server does not supp
 
 The carets survive because of the quotes. `-p'^^CThacker66'` is single-quoted on Kali, so the shell passes both carets untouched to mysql. Drop a caret and the server returns `ERROR 1045 (28000): Access denied`.
 
-## 6. Defensive Takeaways
+## 6. Automated Solve
 
-| Weakness | Mitigation |
-|---|---|
-| Unrestricted upload: `upload.php` calls `move_uploaded_file()` with no checks | Enforce an extension allowlist, validate MIME and magic bytes, rename files, store uploads outside the web root, and disable `system()`, `exec()`, and `shell_exec()` in `php.ini` |
-| Plaintext Winlogon `DefaultPassword` | Avoid auto-logon, use gMSA or LAPS-managed accounts, audit the Winlogon key for clear-text credentials, and restrict who can read it |
-| Web tier can reach both the database and the internet | Use a least-privilege service account for Apache, segment the database so only application hosts reach 3306, and filter outbound traffic |
-| Defender treated as the only endpoint control | Signature-only detection misses living-off-the-land binaries. Add behavioral alerting for `Start-Process` from a web service, new listeners, and uploaded executables, and enforce AppLocker or WDAC |
-| MariaDB without TLS and a shared credential | Enable TLS on the database, give the web application its own least-privilege database user, and rotate credentials after a suspected compromise |
-| Unauthenticated chisel relay | If chisel is used legitimately, serve it over TLS with `--auth`, and alert on long-lived outbound WebSocket sessions |
+Manual mode taught you the map. Now for the speedrun.
 
-## 7. Automated Solve
-
-`boot2root.py` performs the full chain on its own and prints a `[1/4]` to `[4/4]` progress trail with a final flag box. It covers the same four stages as the manual walkthrough:
+`boot2root.py` performs the full chain on its own, prints a `[1/4]` to `[4/4]` progress trail, and finishes with a flag box instead of making you copy the token out of a table. It covers the same four stages as the manual walkthrough:
 
 1. Recon: checks `tun0`, the web shell, the web root, and the `passwords.txt` red herring.
 2. Winlogon: runs `reg query` through the shell and extracts the credentials. PowerShell is only a fallback.
@@ -399,9 +390,9 @@ The carets survive because of the quotes. `-p'^^CThacker66'` is single-quoted on
 4. Database: queries `hacksmarter_db.final_config` through the tunnel and prints the live flag. The flag is never hardcoded; it is read from the database on every run.
 
 > [!IMPORTANT]
-> Update `/etc/hosts` yourself first. The script never edits it and never asks for `sudo`. Add the lab hostnames by hand using your session's IPs, as shown in section 1. If `web.hacksmarter` does not resolve, the script stops during preflight and prints the exact lines it needs. `web.hacksmarter` is required on Kali. `sqlsrv.hacksmarter` is resolved by the Windows client, so on Kali it is only a convenience for your own checks.
+> One chore before pressing go: update `/etc/hosts` yourself first. The script never edits it and never asks for `sudo`. Add the lab hostnames by hand using your session's IPs, as shown in section 1. If `web.hacksmarter` does not resolve, the script stops during preflight and prints the exact lines it needs. `web.hacksmarter` is required on Kali. `sqlsrv.hacksmarter` is resolved by the Windows client, so on Kali it is only a convenience for your own checks.
 
-Requirements: Kali with `curl`, `python3`, and the VPN up. chisel for Linux and the Windows client are downloaded automatically (v1.13.1) if missing. If PyMySQL is absent, the script tries `pip install --user pymysql` and falls back to the `mysql` CLI.
+The script handles the tedious parts: chisel for Linux and the Windows client are downloaded automatically (v1.13.1) if missing. If PyMySQL is absent, it tries `pip install --user pymysql` and falls back to the `mysql` CLI. All you need is Kali with `curl`, `python3`, and the VPN up.
 
 **Kali:**
 
@@ -448,6 +439,6 @@ python3 boot2root.py --reset
   evidence: out/step4_flag.txt - gg, Staged is solved.
 </pre>
 
-Each stage writes an evidence file under `out/`: `step1_recon.txt`, `step2_creds.txt`, `step3_tunnel.txt`, and `step4_flag.txt`. `out/` is gitignored, so the live flag stays on your machine. A stage is skipped whenever its output already exists, and `--reset` clears `out/` to replay everything.
+Each stage writes an evidence file under `out/`: `step1_recon.txt`, `step2_creds.txt`, `step3_tunnel.txt`, and `step4_flag.txt`. `out/` is gitignored, so the live flag stays on your machine. A stage is skipped whenever its output already exists, and `--reset` clears `out/` to replay everything from scratch.
 
-The manual path is still the part worth learning. The script just automates the decisions you have already made.
+Run it once, watch the box fill in, and enjoy the flag. The manual path is still the part worth learning; the script is the automated replay of every decision you have already made.
