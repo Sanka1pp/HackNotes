@@ -5,3 +5,5 @@ out/
 *.pfx
 *.plk
 *.psafe3
+loot/
+*.log
