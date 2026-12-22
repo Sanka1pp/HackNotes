@@ -1,0 +1,15 @@
+out/
+loot/
+share/
+*.exe
+*.dll
+*.bat
+*.zip
+*.gz
+*.pfx
+*.plk
+*.psafe3
+*.log
+NOTES.md
+plan.md
+plan.mmd
