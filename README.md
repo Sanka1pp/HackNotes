@@ -17,12 +17,12 @@ Web-to-cloud chain. A Flask application leaks AWS credentials through local file
 
 - Writeup: [HackSmarter/Queued/README.md](HackSmarter/Queued/README.md)
 
-### DarkHaven VDI
+### Kiosk
 
-Medium Windows kiosk escape and privilege-escalation chain. An HTA kiosk blocks drive redirection but still launches `cmd.exe` from its own Print dialog, Panther's unattend file gives up `svcuser`, an unquoted service path and a scheduled-task DLL search-order hijack hand over `dh_admin`, and a leet-variant local admin lands WinRM 5985 access.
+Medium Windows kiosk escape and privilege-escalation chain. The lab's DarkHaven VDI desktop blocks drive redirection but still launches `cmd.exe` from its own Print dialog, Panther's unattend file gives up `svcuser`, an unquoted service path and a scheduled-task DLL search-order hijack hand over `dh_admin`, and a leet-variant local admin lands WinRM 5985 access.
 
-- Writeup: [HackSmarter/DarkHaven-VDI/WRITEUP.md](HackSmarter/DarkHaven-VDI/WRITEUP.md)
-- Evidence: [HackSmarter/DarkHaven-VDI/images/](HackSmarter/DarkHaven-VDI/images)
+- Writeup: [HackSmarter/Kiosk/WRITEUP.md](HackSmarter/Kiosk/WRITEUP.md)
+- Evidence: [HackSmarter/Kiosk/images/](HackSmarter/Kiosk/images)
 
 ## Other Notes
 
