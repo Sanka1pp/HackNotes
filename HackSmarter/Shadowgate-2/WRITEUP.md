@@ -14,18 +14,11 @@ Shadowgate 2 is a Windows Server 2019 domain controller at `10.0.27.87` named `S
 
 The public website is a brochure for ShadowGate, while the internal `dev.shadowgate.local` portal provides authenticated file uploads that sync into a share on the domain controller. The domain contains a certificate template called `Shadowgate-EnrollmentAgent` with the Certificate Request Agent EKU, which becomes the final escalation path once I restore the account that can enroll in it.
 
-```mermaid
-flowchart TD
-    Web["dev.shadowgate.local login"] -->|"SQL injection"| Upload["Upload clickMe.lnk"]
-    Upload -->|"Responder NTLMv2 capture"| Mitch["mitch.r:snitch1993"]
-    Mitch -->|"ForceChangePassword"| Milo["milo.w:Syn7r0py!AD2026"]
-    Milo -->|"WriteOwner then GenericAll"| Svc["svc_mssql:Syn7r0py!AD2026"]
-    Svc -->|"xp_dirtree coercion"| Bogdan["bogdan.r:bogdan0126"]
-    Bogdan -->|"GenericAll and clear logonHours"| Oscar["oscar.m:Syn7r0py!AD2026"]
-    Oscar -->|"Restore and reset"| Sam["sam.h:Syn7r0py!AD2026"]
-    Sam -->|"ESC3 enrollment agent and on-behalf-of"| Admin["Administrator:Syn7r0py!AD2026"]
-    Admin -->|"WinRM"| Root["root.txt"]
-```
+<p align="center">
+  <img src="images/Screenshot 2026-12-24 214123.png" width="950" alt="Syntropy Sec Attack Chain of Shadowgate-2">
+  <br>
+  <sub><i>Syntropy Sec Attack Chain of Shadowgate-2.</i></sub>
+</p>
 
 ## Contents
 
