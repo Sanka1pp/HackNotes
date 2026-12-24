@@ -909,6 +909,7 @@ WINRM                    10.1.57.119     5985   EC2AMAZ-0536LUM  The command com
 > [!IMPORTANT]
 > The single quotes around the password and `-x` command are required on Kali. The password contains `!`, and the command contains `&`. Double quotes let the local shell expand or background parts of the command before `nxc` ever sees it. Keep both arguments single-quoted, and avoid pasting the command through a shell that performs history expansion inside single quotes.
 
+<!--
 ## 6. Defensive Takeaways
 
 | Weakness | Mitigation |
@@ -920,6 +921,7 @@ WINRM                    10.1.57.119     5985   EC2AMAZ-0536LUM  The command com
 | `C:\DarkhavenTools` is writable by `BUILTIN\Users`, and the Administrator scheduled task loads `dhlog.dll` from `C:\DarkhavenTools\logs` | Remove user write access from task and tool directories, load plugins only from administrator-only paths with signature checks, and use a least-privilege task identity |
 | Local password policy only rejects passwords containing the account name verbatim | Enforce stronger complexity and breached-password checks, and test policy behavior with leet and case substitutions |
 | DLL creates a local admin and adds it to Administrators, Remote Management Users, and Remote Desktop Users in one burst | Alert on 4720/4732/4728 events from non-interactive contexts, baseline privileged groups, and monitor WinRM logons from newly created accounts |
+-->
 
 ---
 
