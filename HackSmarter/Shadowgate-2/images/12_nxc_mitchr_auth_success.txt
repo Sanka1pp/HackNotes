@@ -1,4 +1,0 @@
-$ nxc smb 10.0.27.87 -u mitch.r -p snitch1993 -d shadowgate.local
-
-SMB                      10.0.27.87      445    SG-DC01          [*] Windows 10 / Server 2019 Build 17763 x64 (name:SG-DC01) (domain:shadowgate.local) (signing:True) (SMBv1:None) (Null Auth:True)
-SMB                      10.0.27.87      445    SG-DC01          [+] shadowgate.local\mitch.r:snitch1993 

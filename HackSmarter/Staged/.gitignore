@@ -1,0 +1,9 @@
+out/
+*.exe
+*.zip
+*.gz
+*.pfx
+*.plk
+*.psafe3
+loot/
+*.log
