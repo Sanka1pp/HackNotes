@@ -125,8 +125,6 @@ I placed the following payload in the username field, with any password in the p
 admin' or 1=1-- -
 ```
 
-Note: this payload is what worked; intermediate probes are not preserved in the session transcript.
-
 The username field with the payload is shown here:
 
 <p align="center">
