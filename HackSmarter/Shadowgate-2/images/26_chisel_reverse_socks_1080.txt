@@ -1,0 +1,14 @@
+$ ss -ltnp 'sport = :1080'; cat /tmp/opencode/proxychains.conf; tail -8 /tmp/opencode/chisel-server.log
+
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      4096       127.0.0.1:1080      0.0.0.0:*    users:(("chisel",pid=87159,fd=7))
+strict_chain
+proxy_dns
+[ProxyList]
+socks5 127.0.0.1 1080
+2026/12/23 23:14:26 server: Reverse tunnelling enabled
+2026/12/23 23:14:26 server: Fingerprint guq0YdgZI9Mpgyl4epKpVfcWCVno2z9+OEJGYF0BwhI=
+2026/12/23 23:14:26 server: Listening on http://0.0.0.0:443
+2026/12/23 23:14:58 server: session#2: Client version (1.10.1) differs from server version (1.12.0~rc2-0kali1)
+2026/12/23 23:14:58 server: session#2: Open (user=- addr=10.0.27.87:50575 remotes=R:127.0.0.1:1080:socks)
+2026/12/23 23:14:58 server: session#2: tun: proxy#R:127.0.0.1:1080=>socks: Listening
