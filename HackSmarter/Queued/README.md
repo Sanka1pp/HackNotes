@@ -11,6 +11,7 @@ This lab is a realistic web-to-cloud pivot. A small company runs a Flask app cal
 The whole chain is six links, and it maps directly onto how real breaches happen: each single finding on its own is High severity; the chain is Critical.
 
 ---
+<!--
 
 ## Contents
 
@@ -26,14 +27,11 @@ The whole chain is six links, and it maps directly onto how real breaches happen
 10. [Lateral movement: gregor's AWS creds](#lateral-movement-gregors-aws-creds)
 11. [S3 and KMS](#s3-and-kms)
 12. [Root](#root)
-13. [Tools tried but not applicable](#tools-tried-but-not-applicable)
-14. [What I learned](#what-i-learned)
 
 ---
+-->
 
-## The AWS services you actually need
-
-Five services, one sentence each.
+## The AWS services background
 
 **IAM** - the account's users, roles, and permissions. Every API call is made on behalf of some IAM principal. Users have long-lived access keys; roles have temporary credentials that EC2 instances can assume.
 
@@ -44,8 +42,6 @@ Five services, one sentence each.
 **S3** - object storage. Buckets contain files. Access is controlled by IAM policies.
 
 **KMS** - encryption as a service. The key material never leaves AWS. Whether you can decrypt a blob is purely a policy question - if you have `kms:Decrypt`, you can decrypt it, full stop.
-
-That is the whole vocabulary. Everything below follows from those five services.
 
 ---
 
@@ -188,7 +184,8 @@ The ARN tells you three things: the account ID (`461451174369`), the principal t
 
 ## Discovery, including the tools that failed
 
-The question now is: what can `web` actually do?
+The question now is: what can `web` actually do? 
+<!--
 
 This is where most writeups skip straight to the answer. I am going to be honest about the process, because the failures are the interesting part.
 
@@ -216,7 +213,7 @@ Then `iam__enum_permissions`. This module tries to read the user's own IAM polic
 ```
 
 `web` cannot read its own policies. That is a design choice by the lab author. **You cannot enumerate this credential's permissions. You have to probe for them.**
-
+-->
 ### CloudFox
 
 `cloudfox aws --profile web all-checks` is the natural next step. It issues every non-intrusive API call across every service in every region - 1,058 calls in total.
@@ -242,7 +239,7 @@ $ aws sqs list-queues --profile web
 ```
 
 One queue. Named `reports`. That is the pivot.
-
+<!--
 ### Tools that don't apply
 
 Documented here for the same reason the failures above are documented: knowing which tool is the wrong tool is a skill.
@@ -253,7 +250,7 @@ Documented here for the same reason the failures above are documented: knowing w
 - **`aws_consoler`** - for generating a browser console login URL from access keys. `gregor` and `web` both lack `sts:GetFederationToken`. The instance has no IAM role. The AWS account root user has no permanent credentials on the box. There is no console path on this lab. See F-07.
 
 Four tools tried, zero advances from any of them. The lab was solved by one targeted SQS query, one LFI file read, and one boto3 script. That is not a failure of the tools - it is a signal that the right tool was a much simpler one.
-
+-->
 ---
 
 ## Reading the cron source
@@ -316,7 +313,7 @@ $ ssh-keygen -t ed25519 -f ~/.ssh/gregor_key -N ""
 
 ![Creating SSH keypair for gregor](screenshots/Creating%20SSH%20keypair%20for%20gregor.png)
 
-
+**Alternate route** If you (like me) sent several messages and had messages choke as a result i created this script called message.py that solves this very issue. (
 The send is a small boto3 script, not a CLI one-liner. Three reasons: no shell quoting problems with the public key, reusable, and auditable. Here it is:
 
 ```python
@@ -555,6 +552,7 @@ Full compromise.
 
 ---
 
+<!--
 
 ## What I learned
 
@@ -600,3 +598,6 @@ Four tools, zero advances. That is not a failure of the tools - it is a signal a
 - [PMapper](https://github.com/nccgroup/PMapper)
 - [aws_consoler](https://github.com/NetSPI/aws_consoler)
 - [pathrunner](https://github.com/DataDog/pathrunner)
+
+
+-->
