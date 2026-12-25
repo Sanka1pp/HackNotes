@@ -1,6 +1,6 @@
-# Summary
+# Table of contents
 
-* [Overview](README.md)
+* [SYNTROPY SECURITY](README.md)
 * [Kiosk](Kiosk/README.md)
 * [Queued](Queued/README.md)
 * [Shadowgate-2](Shadowgate-2/README.md)
