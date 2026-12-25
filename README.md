@@ -18,6 +18,13 @@ Target: `SG-DC01.shadowgate.local` (10.0.27.87) in the `shadowgate.local` domain
 - Writeup: [HackSmarter/Shadowgate-2/WRITEUP.md](HackSmarter/Shadowgate-2/WRITEUP.md)
 - Images: [HackSmarter/Shadowgate-2/images/](HackSmarter/Shadowgate-2/images)
 
+### Triathlon
+
+Target: `tri.lab` across three Windows Server 2022 hosts, BIKE-SRV (10.1.98.115), RUN-SRV (10.1.216.86), and SWIM-SRV (10.1.55.119). A no-credential Active Directory chain: public-roster OSINT yields usernames, a blind Kerberoast unlocks `j.reed`, a writable share on the CA host coerces `e.ackerlund`, an SMB relay into BIKE exposes a cached DCC2 hash for `m.pearson`, ESC7 CA-role abuse issues a domain-admin certificate, and DCSync recovers the krbtgt hash that is the scope answer.
+
+- Writeup: [HackSmarter/Triathlon/WRITEUP.md](HackSmarter/Triathlon/WRITEUP.md)
+- Images: [HackSmarter/Triathlon/images/](HackSmarter/Triathlon/images)
+
 ### Queued
 
 Web-to-cloud chain. A Flask application leaks AWS credentials through local file inclusion, an SQS filename injection leads to SSH as `gregor`, and S3 plus KMS recover the root SSH key.
