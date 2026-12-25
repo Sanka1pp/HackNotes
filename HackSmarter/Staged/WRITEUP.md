@@ -61,7 +61,7 @@ The scan identifies Windows Server 2022, an Apache/PHP stack, RDP, and WinRM. Th
 **Browser:** open `http://web.hacksmarter/hacksmarter/`. The page is titled File Upload and contains a file picker and one submit button. That is the entire application.
 
 <p align="center">
-  <img src="images/01-recon-web.png" width="941" alt="The File Upload app at http://web.hacksmarter/hacksmarter/">
+  <img src="./images/01-recon-web.png" width="941" alt="The File Upload app at http://web.hacksmarter/hacksmarter/">
   <br>
   <sub><i>Browser: the whole application is one unauthenticated upload form.</i></sub>
 </p>
@@ -112,7 +112,7 @@ ec2amaz-ibnmck4\j.smith
 </pre>
 
 <p align="center">
-  <img src="images/02-webshell-rce.png" width="503" alt="wcmd whoami returning ec2amaz-ibnmck4\j.smith">
+  <img src="./images/02-webshell-rce.png" width="503" alt="wcmd whoami returning ec2amaz-ibnmck4\j.smith">
   <br>
   <sub><i>Kali to web shell: code execution as j.smith, the Apache service account.</i></sub>
 </p>
@@ -153,7 +153,7 @@ HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
 </pre>
 
 <p align="center">
-  <img src="images/03-winlogon-creds.png" width="946" alt="Two reg query commands returning p.richardson and ^^CThacker66">
+  <img src="./images/03-winlogon-creds.png" width="946" alt="Two reg query commands returning p.richardson and ^^CThacker66">
   <br>
   <sub><i>Kali to web shell: two built-in registry reads, no AV alerts, one plaintext password.</i></sub>
 </p>
@@ -212,7 +212,7 @@ That is the case for a chisel reverse port-forward:
 In chisel syntax, `R:` is a remote listener. `L:` would listen on the client. The listener lives on Kali, but the dial happens on Windows.
 
 <p align="center">
-  <img src="images/04-reverse-tunnel.png" width="1107" alt="Diagram of the chisel reverse tunnel: Windows dials out to Kali, then connects to MariaDB, while Kali listens on 127.0.0.1:13306">
+  <img src="./images/04-reverse-tunnel.png" width="1107" alt="Diagram of the chisel reverse tunnel: Windows dials out to Kali, then connects to MariaDB, while Kali listens on 127.0.0.1:13306">
   <br>
   <sub><i>Kali and the web tier: Windows originates both connections, and Kali only exposes a local listener.</i></sub>
 </p>
@@ -326,7 +326,7 @@ wcmd 'type C:\xampp\htdocs\hacksmarter\uploads\cerr.log'
 </pre>
 
 <p align="center">
-  <img src="images/05-tunnel-proof.png" width="1028" alt="ss showing chisel listening on 13306 and the Windows client log showing Connecting and Connected">
+  <img src="./images/05-tunnel-proof.png" width="1028" alt="ss showing chisel listening on 13306 and the Windows client log showing Connecting and Connected">
   <br>
   <sub><i>Kali: both halves of the proof, a local listener on 13306 and a successful outbound dial from Windows.</i></sub>
 </p>
@@ -361,7 +361,7 @@ mysql --skip-ssl -h 127.0.0.1 -P 13306 -u p.richardson -p'^^CThacker66' -t -e 'S
 The token is `admin_api_token = <ADMIN_API_TOKEN_REDACTED>`.
 
 <p align="center">
-  <img src="images/06-mariadb-flag.png" width="780" alt="mysql -t output showing admin_api_token with the value redacted">
+  <img src="./images/06-mariadb-flag.png" width="780" alt="mysql -t output showing admin_api_token with the value redacted">
   <br>
   <sub><i>Kali: -t gives the aligned table, and the live token is redacted in this writeup.</i></sub>
 </p>
