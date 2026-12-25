@@ -9,15 +9,3 @@ site:
       default: true
       content:
         directory: ./HackSmarter
-    - type: space
-      key: footprinting
-      title: Footprinting
-      path: footprinting
-      content:
-        directory: ./Footprinting
-    - type: space
-      key: pivoting-tunnelling
-      title: "Pivoting & Tunnelling"
-      path: pivoting-tunnelling
-      content:
-        directory: "./Pivoting & Tunnelling"
