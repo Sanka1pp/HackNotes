@@ -54,11 +54,9 @@ SMB  10.1.216.86   445  RUN-SRV   [+] tri.lab\:
 
 The same run also answers the null-session question. With no credentials supplied, NetExec attempts an anonymous bind: BIKE and SWIM reject it, and RUN-SRV accepts it outright, tagged `Null Auth:True`. A DC that allows null SMB makes anonymous LDAP and RPC enumeration worth a try. The LDAP paths I test below still require a real bind.
 
-<p align="center">
-  <img src="./images/01-recon-smb-signing.png" alt="nmap smb2-security-mode showing BIKE and SWIM as enabled but not required and RUN as required, plus the nxc null-auth three-host run" width="1000">
-  <br>
-  <sub><i>Figure 1: The SMB signing gate, enabled-only on BIKE and SWIM and required on the DC, and the one host that accepts a null session.</i></sub>
-</p>
+![nmap smb2-security-mode showing BIKE and SWIM as enabled but not required and RUN as required, plus the nxc null-auth three-host run](./screenshots/01-recon-smb-signing.png)
+
+*Figure 1: The SMB signing gate, enabled-only on BIKE and SWIM and required on the DC, and the one host that accepts a null session.*
 
 The scans named the domain and the hosts. Time to pin them in `/etc/hosts` so every later command can use names.
 
@@ -127,11 +125,9 @@ kerbrute userenum -d tri.lab --dc 10.1.216.86 -t 100 usernames-variants.txt
 
 Four of twelve are real: `e.ackerlund`, `j.reed`, `m.pearson`, and `t.spivey`. Twelve candidates is small, and that is the point: the roster is short enough that a focused list beats a giant one. Every valid account traces back to published team data rather than guesswork or table-dumping.
 
-<p align="center">
-  <img src="./images/02-kerbrute-users.png" alt="kerbrute userenum showing four valid usernames from a twelve-entry variant list" width="1000">
-  <br>
-  <sub><i>Figure 2: Twelve roster-derived candidates, four valid domain accounts.</i></sub>
-</p>
+![kerbrute userenum showing four valid usernames from a twelve-entry variant list](./screenshots/02-kerbrute-users.png)
+
+*Figure 2: Twelve roster-derived candidates, four valid domain accounts.*
 
 ## 3. AS-REP roast and blind kerberoast
 
@@ -184,11 +180,9 @@ $krb5tgs$23$*j.reed$TRI.LAB$j.reed*$309a...[snip]...289a72e2:Utah123
 
 `j.reed:Utah123`. A roasted service ticket is only as strong as the password behind it, and this one is short. The no-pre-auth weakness on `t.spivey` turned a blind roast into a working credential.
 
-<p align="center">
-  <img src="./images/03-asrep-kerberoast-crack.png" alt="AS-REP for t.spivey, the j.reed service ticket, and the hashcat -show line ending in Utah123" width="1000">
-  <br>
-  <sub><i>Figure 3: The AS-REP dead end, the blind kerberoast it enabled, and the cracking result for j.reed.</i></sub>
-</p>
+![AS-REP for t.spivey, the j.reed service ticket, and the hashcat -show line ending in Utah123](./screenshots/03-asrep-kerberoast-crack.png)
+
+*Figure 3: The AS-REP dead end, the blind kerberoast it enabled, and the cracking result for j.reed.*
 
 ## 4. Share enumeration
 
@@ -212,11 +206,9 @@ SMB  10.1.55.119  445  SWIM-SRV  TransitionZone$ READ,WRITE
 
 `TransitionZone$` is readable and writable by `j.reed`. Remember what SWIM-SRV is: the certificate authority. A share on the CA host that any domain user can write to is a foothold, because anything dropped there sits in front of the people who work on that server. The share name is a nudge: a transition zone is where files are staged and handled, exactly the kind of place where a person opens what they find.
 
-<p align="center">
-  <img src="./images/04-shares-transitionzone.png" alt="nxc share enumeration on SWIM-SRV showing TransitionZone$ with READ,WRITE for j.reed" width="1000">
-  <br>
-  <sub><i>Figure 4: The CA host's TransitionZone$ is writable by an ordinary domain user.</i></sub>
-</p>
+![nxc share enumeration on SWIM-SRV showing TransitionZone$ with READ,WRITE for j.reed](./screenshots/04-shares-transitionzone.png)
+
+*Figure 4: The CA host's TransitionZone$ is writable by an ordinary domain user.*
 
 ## 5. NTLM coercion from a writable share
 
@@ -265,11 +257,9 @@ smbclient '//10.1.55.119/TransitionZone$' -U 'tri.lab\j.reed%Utah123' -c 'put ea
 
 The path pivoted; the methodology did not. The intended technique was tested first, its failure was measured, and the fallback was the same class of bug in a wrapper that still works.
 
-<p align="center">
-  <img src="./images/05-s2-cve-responder.png" alt="The .library-ms payload XML and Responder capturing e.ackerlund's NetNTLMv2 from the .lnk fallback" width="1000">
-  <br>
-  <sub><i>Figure 5: The CVE-2025-24054 library payload staged first, and the .lnk fallback that captured e.ackerlund.</i></sub>
-</p>
+![The .library-ms payload XML and Responder capturing e.ackerlund's NetNTLMv2 from the .lnk fallback](./screenshots/05-s2-cve-responder.png)
+
+*Figure 5: The CVE-2025-24054 library payload staged first, and the .lnk fallback that captured e.ackerlund.*
 
 Note the challenge in that capture: `1122334455667788`. That is Responder's fixed challenge, so the value is bound to a challenge I chose and cannot be replayed or relayed as a fresh authentication. Fine for evidence of coercion and an offline-cracking candidate; useless for the relay. The relay needs a new authentication event against a listener that owns TCP 445, which is the next section.
 
@@ -350,11 +340,9 @@ WDAGUtilityAccount:504:aad3b435b51404eeaad3b435b51404ee:d7da45674bae3a0476c0f64b
 
 BIKE-SRV's local Administrator, RID 500, is `9a6434f863c1835d5f1baf39a544ad57`. The hash is the pivot, and it is the last thing this file server has to give.
 
-<p align="center">
-  <img src="./images/06-s3-ntlmrelayx-sam.png" alt="ntlmrelayx relay SUCCEED for e.ackerlund against BIKE-SRV and the dumped Administrator RID 500 hash" width="1000">
-  <br>
-  <sub><i>Figure 6: The relayed administrative session and the offline SAM dump of the RID 500 hash.</i></sub>
-</p>
+![ntlmrelayx relay SUCCEED for e.ackerlund against BIKE-SRV and the dumped Administrator RID 500 hash](./screenshots/06-s3-ntlmrelayx-sam.png)
+
+*Figure 6: The relayed administrative session and the offline SAM dump of the RID 500 hash.*
 
 A local Administrator hash on one member server does not go far on its own. What makes it valuable is what BIKE-SRV cached. The SECURITY hive holds the local cache of domain logon secrets, and DCC2 entries are the domain equivalent of a cached credential, kept in the registry so a user can still log in when the DC is unreachable. Those domain-cache entries survive on every workstation and server a user has logged into, which is why one compromised host is worth so much. Pulling the same hive offline exposes them.
 
@@ -400,11 +388,9 @@ SMB  10.1.55.119  445  SWIM-SRV  S-1-5-21-542797205-3952052766-1175187200-1106 -
 
 `Pwn3d!`. `m.pearson` is in the local Administrators group on SWIM-SRV, the certificate authority host. That is the last link before owning the CA. A local administrator on a machine that runs an Enterprise CA does not merely administer the server; the CA's own management interfaces treat that logon context as privileged, which is the door into the next section.
 
-<p align="center">
-  <img src="./images/07-s4-dcc2-swim-admin.png" alt="The m.pearson DCC2 hash, the hashcat -show line ending in 2silver, and the SWIM-SRV Pwn3d! local-administrator result" width="1000">
-  <br>
-  <sub><i>Figure 7: The DCC2 crack to 2silver and the confirmation that m.pearson is local administrator on the CA host.</i></sub>
-</p>
+![The m.pearson DCC2 hash, the hashcat -show line ending in 2silver, and the SWIM-SRV Pwn3d! local-administrator result](./screenshots/07-s4-dcc2-swim-admin.png)
+
+*Figure 7: The DCC2 crack to 2silver and the confirmation that m.pearson is local administrator on the CA host.*
 
 ## 7. ESC7
 
@@ -512,11 +498,9 @@ certipy-ad auth -pfx loot/j.reed_adm.pfx -dc-ip 10.1.216.86 -ns 10.1.216.86
 
 That hash belongs to a domain administrator. The CA handed it to me on the strength of certificate-authority role abuse, with no misconfigured template and no stolen CA private key. Two operator details from this section are worth repeating. First, the missing `-target` flag: certipy talks to the DC by default, and the CA's management RPC interface is not there, so without `-target SWIM-SRV.tri.lab -target-ip 10.1.55.119` the request dies with `Failed to resolve dynamic endpoint 91AE6020-9E3C-11CF-8D7C-00AA00C091BE: ept_s_not_registered`  the unmistakable sign that the CA sits on a separate host from the DC. Second, the clock: any PKINIT step after a machine reset needs `rdate -n` against the DC first, or the same `KRB_AP_ERR_SKEW` returns.
 
-<p align="center">
-  <img src="./images/08-s5-esc7-chain.png" alt="The full ESC7 chain: officer check, SubCA enablement, the denied request 9, self-issue, retrieve, and the j.reed_adm authentication" width="1000">
-  <br>
-  <sub><i>Figure 8: The ESC7 chain from find to a domain-admin certificate and the resulting j.reed_adm hash.</i></sub>
-</p>
+![The full ESC7 chain: officer check, SubCA enablement, the denied request 9, self-issue, retrieve, and the j.reed_adm authentication](./screenshots/08-s5-esc7-chain.png)
+
+*Figure 8: The ESC7 chain from find to a domain-admin certificate and the resulting j.reed_adm hash.*
 
 ### A note on the NetExec adcs_exploit module
 
@@ -545,11 +529,9 @@ krbtgt:502:aad3b435b51404eeaad3b435b51404ee:3e51ee8..SNIPPED..d0f752aa69:::
 
 krbtgt holds the key that signs every ticket-granting ticket in the domain. With its NTLM hash in hand, an operator can forge tickets rather than request them  the reason it is the target, and the reason it is rotated in pairs. The chain that reached it never touched krbtgt until the last line.
 
-<p align="center">
-  <img src="./images/09-s6-krbtgt-dcsync.png" alt="The DCSync command against RUN-SRV and the recovered krbtgt:502:aad3b435b51404eeaad3b435b51404ee:3e51ee8<SNIPPED>d0f752aa69::: line" width="1000">
-  <br>
-  <sub><i>Figure 9: DCSync of krbtgt from the domain controller, the scope answer.</i></sub>
-</p>
+![The DCSync command against RUN-SRV and the recovered krbtgt:502:aad3b435b51404eeaad3b435b51404ee:3e51ee8<SNIPPED>d0f752aa69::: line](./screenshots/09-s6-krbtgt-dcsync.png)
+
+*Figure 9: DCSync of krbtgt from the domain controller, the scope answer.*
 
 <!--
 ## What I learned

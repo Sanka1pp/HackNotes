@@ -60,11 +60,9 @@ The scan identifies Windows Server 2022, an Apache/PHP stack, RDP, and WinRM. Th
 
 **Browser:** open `http://web.hacksmarter/hacksmarter/`. The page is titled File Upload and contains a file picker and one submit button. That is the entire application.
 
-<p align="center">
-  <img src="./images/01-recon-web.png" width="941" alt="The File Upload app at http://web.hacksmarter/hacksmarter/">
-  <br>
-  <sub><i>Browser: the whole application is one unauthenticated upload form.</i></sub>
-</p>
+![The File Upload app at http://web.hacksmarter/hacksmarter/](./screenshots/01-recon-web.png)
+
+*Browser: the whole application is one unauthenticated upload form.*
 
 The directory contains `index.html`, `upload.php`, `shell.php`, and an `uploads/` folder. The upload handler is the entry point.
 
@@ -111,11 +109,9 @@ wcmd whoami
 ec2amaz-ibnmck4\j.smith
 </pre>
 
-<p align="center">
-  <img src="./images/02-webshell-rce.png" width="503" alt="wcmd whoami returning ec2amaz-ibnmck4\j.smith">
-  <br>
-  <sub><i>Kali to web shell: code execution as j.smith, the Apache service account.</i></sub>
-</p>
+![wcmd whoami returning ec2amaz-ibnmck4\j.smith](./screenshots/02-webshell-rce.png)
+
+*Kali to web shell: code execution as j.smith, the Apache service account.*
 
 We have command execution as `j.smith`, the account running XAMPP. It is not an administrator, but a service account with command execution can usually read more than it should.
 
@@ -152,11 +148,9 @@ HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon
     DefaultPassword    REG_SZ    ^^CThacker66
 </pre>
 
-<p align="center">
-  <img src="./images/03-winlogon-creds.png" width="946" alt="Two reg query commands returning p.richardson and ^^CThacker66">
-  <br>
-  <sub><i>Kali to web shell: two built-in registry reads, no AV alerts, one plaintext password.</i></sub>
-</p>
+![Two reg query commands returning p.richardson and ^^CThacker66](./screenshots/03-winlogon-creds.png)
+
+*Kali to web shell: two built-in registry reads, no AV alerts, one plaintext password.*
 
 **Defender.** The workaround is to use the operating system's own tools. `reg.exe` and PowerShell are already on the box and already allowed to run; reading the Winlogon key looks like routine administration. Later we upload chisel, a Go tunneler with no known-bad signature. The chain stays living-off-the-land, so Defender never gets a binary worth flagging.
 
@@ -211,11 +205,9 @@ That is the case for a chisel reverse port-forward:
 
 In chisel syntax, `R:` is a remote listener. `L:` would listen on the client. The listener lives on Kali, but the dial happens on Windows.
 
-<p align="center">
-  <img src="./images/04-reverse-tunnel.png" width="1107" alt="Diagram of the chisel reverse tunnel: Windows dials out to Kali, then connects to MariaDB, while Kali listens on 127.0.0.1:13306">
-  <br>
-  <sub><i>Kali and the web tier: Windows originates both connections, and Kali only exposes a local listener.</i></sub>
-</p>
+![Diagram of the chisel reverse tunnel: Windows dials out to Kali, then connects to MariaDB, while Kali listens on 127.0.0.1:13306](./screenshots/04-reverse-tunnel.png)
+
+*Kali and the web tier: Windows originates both connections, and Kali only exposes a local listener.*
 
 ### Chisel Delivery
 
@@ -325,11 +317,9 @@ wcmd 'type C:\xampp\htdocs\hacksmarter\uploads\cerr.log'
 2026/12/21 21:58:30 client: Connected (Latency 561.8983ms)
 </pre>
 
-<p align="center">
-  <img src="./images/05-tunnel-proof.png" width="1028" alt="ss showing chisel listening on 13306 and the Windows client log showing Connecting and Connected">
-  <br>
-  <sub><i>Kali: both halves of the proof, a local listener on 13306 and a successful outbound dial from Windows.</i></sub>
-</p>
+![ss showing chisel listening on 13306 and the Windows client log showing Connecting and Connected](./screenshots/05-tunnel-proof.png)
+
+*Kali: both halves of the proof, a local listener on 13306 and a successful outbound dial from Windows.*
 
 If it is not listening, read `cerr.log` through the shell. A wrong `tun0` IP shows up immediately as a connection error.
 
@@ -360,11 +350,9 @@ mysql --skip-ssl -h 127.0.0.1 -P 13306 -u p.richardson -p'^^CThacker66' -t -e 'S
 
 The token is `admin_api_token = <ADMIN_API_TOKEN_REDACTED>`.
 
-<p align="center">
-  <img src="./images/06-mariadb-flag.png" width="780" alt="mysql -t output showing admin_api_token with the value redacted">
-  <br>
-  <sub><i>Kali: -t gives the aligned table, and the live token is redacted in this writeup.</i></sub>
-</p>
+![mysql -t output showing admin_api_token with the value redacted](./screenshots/06-mariadb-flag.png)
+
+*Kali: -t gives the aligned table, and the live token is redacted in this writeup.*
 
 Two client flags matter here. `--skip-ssl` is required because modern MySQL clients negotiate TLS by default, and this MariaDB build does not offer it. Without the flag the query fails with:
 
