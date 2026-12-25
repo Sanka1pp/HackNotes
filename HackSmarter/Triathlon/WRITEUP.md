@@ -557,6 +557,7 @@ krbtgt holds the key that signs every ticket-granting ticket in the domain. With
   <sub><i>Figure 9: DCSync of krbtgt from the domain controller, the scope answer.</i></sub>
 </p>
 
+<!--
 ## What I learned
 
 The dead ends were the technique. Testing the `.library-ms` route first and watching it stay silent forced me to keep a second coercion primitive in my pocket  and to read the failure as a fact about the environment rather than a dead stop. The `-usersfile` error on the roast taught me what that flag actually consumes, a lesson copying a working command would have missed. The auto-dump hang at "Calculating HashedBootKey from SAM" is the kind of stall that ends a run when the only known move is the default; saving the hives and going offline is now a permanent part of how I approach that tool. The empty `find -vulnerable` output is the same lesson one layer up: an empty result is a signal to change the question, not to stop, and every one of these detours produced a method that generalizes to the next target.
@@ -567,6 +568,9 @@ Chain trust matters more than any single exploit on this box. No step here was e
 
 Attribution is a real attack surface, and it was the first one I touched. The lab named its theme, and a national-team roster published the athletes' names for anyone to read. Turning those names into `f.last` accounts took one awk line and five seconds of Kerbrute traffic. Username enumeration is often dismissed as a formality, but here it was the door: without those four accounts there is no no-pre-auth principal to roast, no user to hold the writable share, and no cached credential to find. Public data about people is part of the attack surface, and it is usually the part an organization cannot see it is leaking.
 
+-->
 ---
 
-*Syntropy Security Field Manual  see companion docs.*
+*Syntropy Security Field Manual see companion docs.*
+
+
