@@ -1,0 +1,23 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+site:
+  title: Syntropy Security Docs
+  structure:
+    - type: space
+      key: hacksmarter
+      title: HackSmarter
+      path: hacksmarter
+      default: true
+      content:
+        directory: ./HackSmarter
+    - type: space
+      key: footprinting
+      title: Footprinting
+      path: footprinting
+      content:
+        directory: ./Footprinting
+    - type: space
+      key: pivoting-tunnelling
+      title: "Pivoting & Tunnelling"
+      path: pivoting-tunnelling
+      content:
+        directory: "./Pivoting & Tunnelling"
