@@ -15,7 +15,7 @@ Shadowgate 2 is a Windows Server 2019 domain controller at `10.0.27.87` named `S
 The public website is a brochure for ShadowGate, while the internal `dev.shadowgate.local` portal provides authenticated file uploads that sync into a share on the domain controller. The domain contains a certificate template called `Shadowgate-EnrollmentAgent` with the Certificate Request Agent EKU, which becomes the final escalation path once I restore the account that can enroll in it.
 
 <p align="center">
-  <img src="images/Screenshot 2026-12-24 214123.png" width="950" alt="Syntropy Sec Attack Chain of Shadowgate-2">
+  <img src="images/Screenshot 2026-12-25 060122.png" width="1000" alt="Syntropy Sec Attack Chain of Shadowgate-2">
   <br>
   <sub><i>Syntropy Sec Attack Chain of Shadowgate-2.</i></sub>
 </p>
