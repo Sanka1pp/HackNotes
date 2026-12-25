@@ -8,15 +8,6 @@ Triathlon is a three-host AD assessment with no starting credentials and one obj
 
 The brief names a domain and one objective: pull the krbtgt hash off the DC at `10.1.216.86`. The hosts are not interchangeable, and the whole route depends on why. BIKE-SRV is a member file and IIS server with SMB signing enabled but not required — a viable relay target for exactly that reason. SWIM-SRV runs the Enterprise CA, `tri-CA`, on a separate host from the DC, so certificate-authority authority and Kerberos authority live on different machines; RUN-SRV is the DC, where signing is required and krbtgt lives. No credentials are provided, so the opening moves are discovery: enumerate users, find a principal that can be roasted or relayed, and walk the trust graph from a plain domain user to the certificate authority and finally to the domain controller. The theme points at one public data source, the 2025 U.S. Elite Triathlon National Team roster, which is the first place to look for names.
 
-```mermaid
-flowchart LR
-  A["j.reed"] -- "blind kerberoast via t.spivey TGT" --> B["j.reed:Utah123"]
-  B -- "TransitionZone$ WRITE" --> C["e.ackerlund NTLM capture"]
-  C -- "SMB relay to BIKE, signing not required" --> D["RID 500 hash"]
-  D -- "secretsdump -> DCC2 crack" --> E["m.pearson:2silver"]
-  E -- "local admin on CA -> ManageCA" --> F["ESC7 -> j.reed_adm"]
-  F -- "DCSync" --> G["krbtgt NTLM (SCOPE ANSWER)"]
-```
 
 ## Contents
 
