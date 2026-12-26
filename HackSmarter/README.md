@@ -4,12 +4,12 @@ cover:
   light: .gitbook/assets/Header.png
   dark: .gitbook/assets/Header.png
 coverY: 0
-coverHeight: 147
+coverHeight: 183
 layout:
   width: default
   cover:
     visible: true
-    size: full
+    size: hero
     mask: none
   title:
     visible: true
