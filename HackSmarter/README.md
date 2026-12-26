@@ -1,5 +1,4 @@
 ---
-description: Independent Offensive Security Research
 keywords:
   - Pentesting
   - CTF
@@ -16,32 +15,33 @@ keywords:
   - Web pentesting
   - OSCP
   - CPTS
+description: Independent Offensive Security Research
 cover: .gitbook/assets/Header.png
 coverY: 0
 layout:
   width: default
   cover:
     visible: false
-    size: background
+    size: full
     mask: none
   title:
     visible: true
   description:
     visible: true
   tableOfContents:
-    visible: false
+    visible: true
   outline:
-    visible: false
+    visible: true
   pagination:
     visible: true
   metadata:
-    visible: false
+    visible: true
   tags:
     visible: true
   actions:
-    visible: false
+    visible: true
   anchors:
-    visible: false
+    visible: true
 ---
 
 # SYNTROPY SECURITY
