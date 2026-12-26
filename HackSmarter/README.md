@@ -1,15 +1,28 @@
 ---
 description: Independent Offensive Security Research
-cover:
-  light: .gitbook/assets/Header.png
-  dark: .gitbook/assets/Header.png
+keywords:
+  - Pentesting
+  - CTF
+  - Ethical Hacking
+  - Hacksmarter
+  - Hackthebox
+  - HTB
+  - Walkthrough
+  - Writeup
+  - Technical reporting
+  - Security Research
+  - Active directory pentesting
+  - Internal Pentesting
+  - Web pentesting
+  - OSCP
+  - CPTS
+cover: .gitbook/assets/Header.png
 coverY: 0
-coverHeight: 183
 layout:
   width: default
   cover:
-    visible: true
-    size: hero
+    visible: false
+    size: background
     mask: none
   title:
     visible: true
