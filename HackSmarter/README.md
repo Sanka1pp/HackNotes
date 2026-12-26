@@ -1,5 +1,34 @@
 ---
 description: Independent Offensive Security Research
+cover:
+  light: .gitbook/assets/Header.png
+  dark: .gitbook/assets/Header.png
+coverY: 0
+coverHeight: 211
+layout:
+  width: default
+  cover:
+    visible: true
+    size: full
+    mask: none
+  title:
+    visible: true
+  description:
+    visible: true
+  tableOfContents:
+    visible: false
+  outline:
+    visible: false
+  pagination:
+    visible: true
+  metadata:
+    visible: false
+  tags:
+    visible: true
+  actions:
+    visible: false
+  anchors:
+    visible: false
 ---
 
 # SYNTROPY SECURITY
