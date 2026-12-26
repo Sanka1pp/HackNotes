@@ -15,7 +15,7 @@ keywords:
   - Web pentesting
   - OSCP
   - CPTS
-description: Independent Offensive Security Research
+description: Independent Offensive Security Research.
 cover: .gitbook/assets/Header.png
 coverY: 0
 layout:
@@ -50,19 +50,18 @@ Syntropy Security documents practical offensive security research, penetration t
 
 This documentation focuses on understanding how vulnerabilities are discovered, validated and chained into meaningful attack paths.
 
-Each investigation aims to capture the reasoning behind the exploitation process, the evidence supporting the findings and the security implications of the techniques involved.
-
 #### Research Areas
 
-* **Active Directory & Enterprise Security**
-* **Network & Infrastructure Penetration Testing**
-* **Web Application Security**
-* **Exploitation & Privilege Escalation**
-* **Security Tooling & Automation**
+* <mark style="color:$primary;">**Active Directory & Enterprise Security**</mark>
+* <mark style="color:$primary;">**Network & Infrastructure Penetration Testing**</mark>
+* <mark style="color:$primary;">**Web Application Security**</mark>
+* <mark style="color:$primary;">**Exploitation & Privilege Escalation**</mark>
+* <mark style="color:$primary;">**Cloud & Hybrid Infrastructure Security Hardening**</mark>
+* <mark style="color:$primary;">**Security Tooling & Automation**</mark>
 
 ***
 
-_Independent research. Practical methodology. Technical evidence._
+Independent research. Practical methodology.&#x20;
 
 <mark style="color:$secondary;">**Walkthroughs:**</mark>
 
