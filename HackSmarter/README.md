@@ -4,7 +4,7 @@ cover:
   light: .gitbook/assets/Header.png
   dark: .gitbook/assets/Header.png
 coverY: 0
-coverHeight: 211
+coverHeight: 147
 layout:
   width: default
   cover:
