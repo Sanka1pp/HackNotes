@@ -9,3 +9,9 @@ site:
       default: true
       content:
         directory: ./HackSmarter
+    - type: space
+      key: hackthebox
+      title: HackTheBox
+      path: hackthebox
+      content:
+        directory: ./HTB

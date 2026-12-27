@@ -1,6 +1,6 @@
 # HackNotes By Syntropy Security
 
-Practical notes and walkthroughs from HackSmarter labs and engagement practice.
+Practical notes and walkthroughs from HackSmarter, HackTheBox, and engagement practice.
 
 ## HackSmarter Machines
 
@@ -37,6 +37,15 @@ Medium Windows kiosk escape and privilege-escalation chain. The lab's DarkHaven 
 
 - Writeup: [HackSmarter/Kiosk/WRITEUP.md](HackSmarter/Kiosk/WRITEUP.md)
 - Evidence: [HackSmarter/Kiosk/images/](HackSmarter/Kiosk/images)
+
+## HackTheBox Machines
+
+### DoubleTake
+
+Easy Linux target at `10.129.83.223` exposing only OpenSSH 10.6 and nginx 1.24.0 behind the Zentara HTTP Basic realm. A musl `crypt()` authentication bypass gives an Alpine container shell, a Firefox `logins.json` profile yields `bob`'s credentials and the user flag, and a Docker 29.5.0 `/deploy` archive overwrite replaces the container's `xz` helper to reach host root.
+
+- Writeup: [HTB/DoubleTake/README.md](HTB/DoubleTake/README.md)
+- Images: [HTB/DoubleTake/images/](HTB/DoubleTake/images)
 
 ## Other Notes
 
