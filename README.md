@@ -47,6 +47,13 @@ Easy Linux target at `10.129.83.223` exposing only OpenSSH 10.6 and nginx 1.24.0
 - Writeup: [HTB/DoubleTake/README.md](HTB/DoubleTake/README.md)
 - Images: [HTB/DoubleTake/images/](HTB/DoubleTake/images)
 
+### Enigma
+
+Easy Linux target at `10.129.239.191` running Dovecot, nginx, and NFS. A wildcard NFS export leaks an onboarding PDF credential, password reuse opens webmail and a shared OpenSTAManager admin login, a P7M filename injection in the electronic-invoice importer yields a `www-data` web shell, a bcrypt hash cracks to the local `haris` password, and an OliveTin argument injection in a root-run action ends with a SUID root shell.
+
+- Writeup: [HTB/Enigma/README.md](HTB/Enigma/README.md)
+- Images: [HTB/Enigma/images/](HTB/Enigma/images)
+
 ## Other Notes
 
 - [DNS Footprinting](Footprinting/DNS/DNS.md)
