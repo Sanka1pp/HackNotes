@@ -82,11 +82,9 @@ export LHOST=10.10.17.155   # tun0
 
 The landing page is a small marketing site, titled *DarkTrust Advisory*, served as a static `index.html` alongside the ASP.NET application.
 
-<p align="center">
-  <img src="images/01_recon.png" width="1100" alt="Full-port nmap output showing only 443 https and 3389 ms-wbt-server open, plus the DarkTrust service scan">
-  <br>
-  <sub><i>Kali: only IIS over TLS and RDP are reachable, and the certificate names the host DarkTrust.</i></sub>
-</p>
+![Full-port nmap output showing only 443 and 3389 open, plus the DarkTrust service scan](images/01_recon.png)
+
+*Kali: only IIS over TLS and RDP are reachable, and the certificate names the host DarkTrust.*
 
 ## 2. Leaking the ASP.NET `machineKey` (iis2bleed, `CVE-2026-145705`)
 
@@ -137,11 +135,9 @@ validation=SHA1
 decryption=3DES
 </pre>
 
-<p align="center">
-  <img src="images/02_machinekey_leak.png" width="1100" alt="iis2bleed check and leak output recovering the ASP.NET machineKey with the validation and decryption key values redacted">
-  <br>
-  <sub><i>Kali: the HTTP/2 multi-range over-read returns the process-resident machineKey; the key values are redacted here.</i></sub>
-</p>
+![iis2bleed check and leak output recovering the ASP.NET machineKey with the validation and decryption key values redacted](images/02_machinekey_leak.png)
+
+*Kali: the HTTP/2 multi-range over-read returns the process-resident machineKey; the key values are redacted here.*
 
 > [!WARNING]
 > An earlier attempt with an unrelated "IIS2Bleed" toolkit returned a plausible-looking but bogus key and a false "vulnerable" verdict. The confirmable leak only came from the PoC whose `check` stage first proves the stale range at a concrete offset, so I treat any key as unverified until a forged token is accepted by the server. That server-side acceptance check is the real proof, not the tool's own optimism.
@@ -199,11 +195,9 @@ darktrust\svc_web
 
 The shell runs as the application-pool identity `DARKTRUST\svc_web` from `C:\Windows\System32\inetsrv`. That identity is enough to read the user flag at `C:\Users\svc_web\Desktop\user.txt`.
 
-<p align="center">
-  <img src="images/03_viewstate_rce.png" width="1100" alt="viewstate_gen signing and posting the forged ViewState, target-side probe callbacks, and the resulting svc_web shell reading user.txt with the flag redacted">
-  <br>
-  <sub><i>Kali: the forged ViewState is accepted (HTTP 500), the probes callback, and the stager lands as svc_web; the user flag is redacted.</i></sub>
-</p>
+![viewstate_gen signing and posting the forged ViewState, target-side probe callbacks, and the resulting svc_web shell reading user.txt with the flag redacted](images/03_viewstate_rce.png)
+
+*Kali: the forged ViewState is accepted (HTTP 500), the probes callback, and the stager lands as svc_web; the user flag is redacted.*
 
 **user.txt** (`C:\Users\svc_web\Desktop\user.txt`): `<USER_FLAG_REDACTED>`
 
@@ -241,11 +235,9 @@ sarah
 
 The recovered password is stored in `loot/sarah_password.txt` and is redacted here. It is a working logon for the interactive session on `3389/tcp`.
 
-<p align="center">
-  <img src="images/04_winscp_ini.png" width="1100" alt="WinSCP.ini saved session for sarah and the winscp_decrypt.py output with the password redacted">
-  <br>
-  <sub><i>Kali: WinSCP stores sarah's session password with a reversible transform, so the saved session decodes back to plaintext.</i></sub>
-</p>
+![WinSCP.ini saved session for sarah and the winscp_decrypt.py output with the password redacted](images/04_winscp_ini.png)
+
+*Kali: WinSCP stores sarah's session password with a reversible transform, so the saved session decodes back to plaintext.*
 
 ## 5. RDP and the interactive token
 
@@ -264,22 +256,30 @@ KRB5_CONFIG=/tmp/krb5-empty.conf xfreerdp3 /v:$IP /u:sarah /p:'<SARAH_PASSWORD_R
   /shell:'C:\Users\Public\rdp_shell.cmd'
 ```
 
-Rather than drive a graphical desktop, I used RDP's alternate-shell option to launch a small stager (`share/http/rdp_shell.cmd`) as the session's shell, which downloads and runs `sarah_stager.ps1` and connects back to a listener on `4445`.
+Rather than drive a graphical desktop, I used RDP's alternate-shell option to launch a small stager (`share/http/rdp_shell.cmd`) as the session's shell. It pulls a PowerShell stager that connects back to a listener on the operator host.
 
 <pre>
-# ns_listener.py 4446
-[20:29:08] listening on 0.0.0.0:4446
 [20:35:06] connection from ('10.129.85.168', 50839)
 [stager] connected as DARKTRUST\sarah on DARKTRUST
 </pre>
 
 The value of this session is not the command shell; it is the logon type. An RDP logon is an interactive logon, and the Windows servicing component abused in the next section gates its privileged operation on exactly that. The tool's own preflight confirms the caller holds an interactive token, so the RDP hop is a prerequisite rather than a convenience.
 
-<p align="center">
-  <img src="images/05_rdp_sarah.png" width="1100" alt="FreeRDP command with the Kerberos KDC errors for MILLENNIUM.CORP and the alternate-shell stager landing as DARKTRUST sarah">
-  <br>
-  <sub><i>Kali: forcing TLS-only security past the stale Kerberos realm, then the alternate-shell stager returning an interactive sarah session.</i></sub>
-</p>
+![FreeRDP command with the Kerberos KDC errors for MILLENNIUM.CORP and the alternate-shell stager landing as DARKTRUST sarah](images/05_rdp_sarah.png)
+
+*Kali: forcing TLS-only security past the stale Kerberos realm, then the alternate-shell stager returning an interactive sarah session.*
+
+The alternate shell confirms the session from the operator side, but it is worth seeing the desktop itself. Inside the session, the server configuration tool names the machine `DARKTRUST` in the `WORKGROUP` workgroup and shows the remote desktop service enabled, which matches the standalone host the certificate scan suggested.
+
+![Server configuration tool showing the DARKTRUST computer name, the WORKGROUP workgroup, and Remote desktop enabled](images/10_rdp_workgroup.png)
+
+*RDP session: the host is standalone in a `WORKGROUP`, with the remote desktop service enabled.*
+
+Behind that session the alternate shell lands on a normal command prompt as `sarah`, which is the interactive logon the servicing primitive in the next section requires.
+
+![Command prompt inside the RDP session showing the PS C:\Users\sarah> prompt](images/09_rdp_sarah_prompt.png)
+
+*RDP session: the alternate shell drops to a `C:\Users\sarah` command prompt inside the interactive desktop.*
 
 ## 6. TrustFall: the CBS external transformer executor (`CVE-2026-88235`)
 
@@ -302,11 +302,9 @@ CVE-2026-88235 | TRUSTEDINSTALLER PRIMITIVE
 
 All four HRESULTs are `S_OK` (`0x00000000`), and the tool reports the primitive available. The next stage is to translate a file primitive into code execution by placing a payload where a privileged process will load it.
 
-<p align="center">
-  <img src="images/06_trustfall_check.png" width="1100" alt="cbs_runner.exe check reporting an interactive token, successful ICbsSession9 activation, and the privileged executor as vulnerable">
-  <br>
-  <sub><i>Kali (via RDP alternate shell): the CBS executor preflight confirms an interactive caller reaches the TrustedInstaller-context executor.</i></sub>
-</p>
+![cbs_runner.exe check reporting an interactive token, successful ICbsSession9 activation, and the privileged executor as vulnerable](images/06_trustfall_check.png)
+
+*RDP session: the CBS executor preflight confirms an interactive caller reaches the TrustedInstaller-context executor.*
 
 ## 7. The `tzres.dll` trigger that never fired
 
@@ -381,21 +379,11 @@ C:\Users\Public\AdmDesktop\root.txt        34
 
 The negative space is the lesson: the head of this chain will always be the file primitive, and any place the primitive writes should be considered reachable regardless of which specific load trigger the operator came looking for.
 
-<p align="center">
-  <img src="images/07_junction_root.png" width="1100" alt="Directory junction to the Administrator desktop, the TrustFall directory copy succeeding with all stages returning success, and root.txt read with the flag redacted">
-  <br>
-  <sub><i>Kali (via RDP alternate shell): the junction makes the caller-side stat pass, and the TrustedInstaller-context copy returns root.txt; the flag is redacted.</i></sub>
-</p>
+![Directory junction to the Administrator desktop, the TrustFall directory copy succeeding with all stages returning success, and root.txt read with the flag redacted](images/07_junction_root.png)
+
+*RDP session: the junction makes the caller-side stat pass, and the TrustedInstaller-context copy returns root.txt; the flag is redacted.*
 
 **root.txt** (`C:\Users\Administrator\Desktop\root.txt`, read as `TrustedInstaller`): `<ROOT_FLAG_REDACTED>`
-
-Both values captured in the working flags file:
-
-<p align="center">
-  <img src="images/08_flags.png" width="1100" alt="Both captured flag values shown with USER_FLAG_REDACTED and ROOT_FLAG_REDACTED placeholders">
-  <br>
-  <sub><i>Kali: the two captured flags, shown redacted for the public build.</i></sub>
-</p>
 
 ## 9. Tooling and evidence
 
