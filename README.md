@@ -61,6 +61,12 @@ Easy Linux target at `10.129.239.191` running Dovecot, nginx, and NFS. A wildcar
 - Writeup: [HTB/Enigma/README.md](HTB/Enigma/README.md)
 - Images: [HTB/Enigma/images/](HTB/Enigma/images)
 
+### Connected
+
+Easy Linux target at `10.129.245.100` (`connected.htb`) running a FreePBX 16 telephony stack on CentOS 7 with only SSH, HTTP, and HTTPS exposed. An unauthenticated stacked-query SQL injection in the Endpoint Manager ajax handler rewrites the administrator's SHA1 password hash, a firmware upload path traversal drops a PHP web shell as `asterisk`, and a pipe omitted from the `sysadmin_manager` hook denylist turns an incron trigger filename into root command execution that creates a uid-0 account.
+
+- Writeup: [HTB/Connected/README.md](HTB/Connected/README.md)
+
 ## Other Notes
 
 - [DNS Footprinting](Footprinting/DNS/DNS.md)
