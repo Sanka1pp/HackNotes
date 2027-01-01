@@ -84,7 +84,7 @@ KRB5_CONFIG=/tmp/nokrb5.conf xfreerdp3 -u vdiuser -p 'VDI@DH2024!' \
   /auth-pkg-list:!kerberos /v:10.1.57.119
 ```
 
-> \[!TIP] `KRB5_CONFIG` points the Kerberos library at an empty file, so there is no default realm to look up. `/auth-pkg-list:!kerberos` keeps the SSPI Kerberos package out of the authentication negotiation entirely. If your FreeRDP build still probes Kerberos, `+sec-nla` or the `!kerberos` exclusion is what gets NTLM to run.
+> **Tip:** `KRB5_CONFIG` points the Kerberos library at an empty file, so there is no default realm to look up. `/auth-pkg-list:!kerberos` keeps the SSPI Kerberos package out of the authentication negotiation entirely. If your FreeRDP build still probes Kerberos, `+sec-nla` or the `!kerberos` exclusion is what gets NTLM to run.
 
 The session lands in the DarkHaven Workspace HTA. The interface presents a fake file browser, a few fake applications, and an "Open Network Document" field that accepts UNC and local paths. Local drives are not mapped, and the RDS policy denies `\\tsclient\share`.
 
@@ -247,7 +247,7 @@ _Kali: the bridge returns the redacted Flag 1 after the poller delivers output f
 
 **Flag 1:** `<FLAG_1_REDACTED>`
 
-> \[!NOTE] The bridge is deliberately simple. It does not need encryption or a fancy agent because this is a lab network and the value is reliability across RDP disconnects. In a real environment, plain HTTP polling every 700 milliseconds stands out immediately to network telemetry; the detection writeup covers exactly that traffic.
+> **Note:** The bridge is deliberately simple. It does not need encryption or a fancy agent because this is a lab network and the value is reliability across RDP disconnects. In a real environment, plain HTTP polling every 700 milliseconds stands out immediately to network telemetry; the detection writeup covers exactly that traffic.
 
 ## 3. Panther's Answer File (Flag 2)
 
@@ -377,7 +377,7 @@ The value belongs to this stage because `svcuser` is the account that owns Flag 
 
 **Flag 2:** `<FLAG_2_REDACTED>` (captured from `C:\Users\Public\flag2.txt` in step 5)
 
-> \[!WARNING] Application control and endpoint protections on DarkHaven block several common credential dumpers and in-memory privilege-escalation binaries. Several potato-style tools were refused with `Access is denied`. Keep the chain on signed built-in binaries where possible. The Panther answer file did not require a dumper at all.
+> **Warning:** Application control and endpoint protections on DarkHaven block several common credential dumpers and in-memory privilege-escalation binaries. Several potato-style tools were refused with `Access is denied`. Keep the chain on signed built-in binaries where possible. The Panther answer file did not require a dumper at all.
 
 ## 4. Unquoted Service Path to dh\_admin (Flag 3)
 
@@ -889,7 +889,7 @@ WINRM                    10.1.57.119     5985   EC2AMAZ-0536LUM  The command com
 
 _Kali: nxc confirms the new local admin over WinRM with (Pwn3d!) and lists Syntropy in Administrators._
 
-> \[!IMPORTANT] The single quotes around the password and `-x` command are required on Kali. The password contains `!`, and the command contains `&`. Double quotes let the local shell expand or background parts of the command before `nxc` ever sees it. Keep both arguments single-quoted, and avoid pasting the command through a shell that performs history expansion inside single quotes.
+> **Important:** The single quotes around the password and `-x` command are required on Kali. The password contains `!`, and the command contains `&`. Double quotes let the local shell expand or background parts of the command before `nxc` ever sees it. Keep both arguments single-quoted, and avoid pasting the command through a shell that performs history expansion inside single quotes.
 
 ***
 

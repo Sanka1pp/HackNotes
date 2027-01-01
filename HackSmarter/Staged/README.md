@@ -115,7 +115,7 @@ _Kali to web shell: code execution as j.smith, the Apache service account._
 
 We have command execution as `j.smith`, the account running XAMPP. It is not an administrator, but a service account with command execution can usually read more than it should.
 
-> \[!WARNING] Windows Defender is enabled on this host. Credential-dumping frameworks and potato-style privilege-escalation binaries are heavily signatured and will be quarantined when they touch disk. This walkthrough does not need them. The next credential is stored in the registry in plaintext, and built-in commands can read it.
+> **Warning:** Windows Defender is enabled on this host. Credential-dumping frameworks and potato-style privilege-escalation binaries are heavily signatured and will be quarantined when they touch disk. This walkthrough does not need them. The next credential is stored in the registry in plaintext, and built-in commands can read it.
 
 Auto-logon is configured on this host, and Windows stores those credentials under the Winlogon registry key. `reg query` is a signed Microsoft administrative utility asking a normal registry question, so there is nothing for Defender to signature.
 
@@ -256,7 +256,7 @@ The file chisel.exe has been successfully uploaded.<br>Access it here: /hacksmar
 
 It lands at `C:\xampp\htdocs\hacksmarter\uploads\chisel.exe`.
 
-> \[!NOTE] If you re-upload after a tunnel is already running, Windows will refuse to overwrite the executing `chisel.exe` and return `Failed to open stream: Resource temporarily unavailable`. Either skip the upload because the file is already in place, or kill the old client first with `wcmd 'taskkill /F /IM chisel.exe'`.
+> **Note:** If you re-upload after a tunnel is already running, Windows will refuse to overwrite the executing `chisel.exe` and return `Failed to open stream: Resource temporarily unavailable`. Either skip the upload because the file is already in place, or kill the old client first with `wcmd 'taskkill /F /IM chisel.exe'`.
 
 ### Tunnel Setup
 
@@ -321,7 +321,7 @@ _Kali: both halves of the proof, a local listener on 13306 and a successful outb
 
 If it is not listening, read `cerr.log` through the shell. A wrong `tun0` IP shows up immediately as a connection error.
 
-> \[!TIP] If chisel is blocked in your environment, the concept matters more than the binary: you need a tunnel where the target originates the connection. Sliver's SOCKS5 proxy (`socks5 start`) combined with `proxychains` is a common alternative. The rest of the chain does not change.
+> **Tip:** If chisel is blocked in your environment, the concept matters more than the binary: you need a tunnel where the target originates the connection. Sliver's SOCKS5 proxy (`socks5 start`) combined with `proxychains` is a common alternative. The rest of the chain does not change.
 
 ## 5. Database
 
@@ -374,7 +374,7 @@ Manual mode taught you the map. Now for the speedrun.
 3. Reverse tunnel: uploads `chisel.exe` if needed, starts or reuses `chisel server -p 8080 --reverse`, launches the Windows client with `R:13306:sqlsrv.hacksmarter:3306`, and verifies `127.0.0.1:13306`.
 4. Database: queries `hacksmarter_db.final_config` through the tunnel and prints the live flag. The flag is never hardcoded; it is read from the database on every run.
 
-> \[!IMPORTANT] One chore before pressing go: update `/etc/hosts` yourself first. The script never edits it and never asks for `sudo`. Add the lab hostnames by hand using your session's IPs, as shown in section 1. If `web.hacksmarter` does not resolve, the script stops during preflight and prints the exact lines it needs. `web.hacksmarter` is required on Kali. `sqlsrv.hacksmarter` is resolved by the Windows client, so on Kali it is only a convenience for your own checks.
+> **Important:** One chore before pressing go: update `/etc/hosts` yourself first. The script never edits it and never asks for `sudo`. Add the lab hostnames by hand using your session's IPs, as shown in section 1. If `web.hacksmarter` does not resolve, the script stops during preflight and prints the exact lines it needs. `web.hacksmarter` is required on Kali. `sqlsrv.hacksmarter` is resolved by the Windows client, so on Kali it is only a convenience for your own checks.
 
 The script handles the tedious parts: chisel for Linux and the Windows client are downloaded automatically (v1.13.1) if missing. If PyMySQL is absent, it tries `pip install --user pymysql` and falls back to the `mysql` CLI. All you need is Kali with `curl`, `python3`, and the VPN up.
 

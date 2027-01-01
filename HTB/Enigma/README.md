@@ -82,8 +82,7 @@ Export list for 10.129.239.191:
 /srv/nfs/onboarding *
 ```
 
-> [!NOTE]
-> HTB assigns a fresh address to each deployment, so the address above is the one this run was performed against; substitute the value shown in your own instance. The address initially handed to this attempt was filtered and did not answer ICMP, and the reachable instance with the matching Enigma fingerprint is the one every command below targets.
+> **Note:** HTB assigns a fresh address to each deployment, so the address above is the one this run was performed against; substitute the value shown in your own instance. The address initially handed to this attempt was filtered and did not answer ICMP, and the reachable instance with the matching Enigma fingerprint is the one every command below targets.
 
 ![NFS export listing, mounted onboarding share, and PDF credentials](images/01_nfs_showmount.png)
 
