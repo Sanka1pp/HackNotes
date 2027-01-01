@@ -1,6 +1,6 @@
 # Table of contents
 
-* [Syntropy Security](README.md)
+* [SYNTROPY SECURITY](README.md)
 * [Connected](Connected/README.md)
 * [DarkTrust](DarkTrust/README.md)
 * [DoubleTake](DoubleTake/README.md)
