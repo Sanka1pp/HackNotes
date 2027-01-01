@@ -1,6 +1,6 @@
 # Table of contents
 
-* [HackTheBox](README.md)
+* [Syntropy Security](README.md)
 * [Connected](Connected/README.md)
 * [DarkTrust](DarkTrust/README.md)
 * [DoubleTake](DoubleTake/README.md)
