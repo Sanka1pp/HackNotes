@@ -139,8 +139,7 @@ decryption=3DES
 
 *Kali: the HTTP/2 multi-range over-read returns the process-resident machineKey; the key values are redacted here.*
 
-> [!WARNING]
-> An earlier attempt with an unrelated "IIS2Bleed" toolkit returned a plausible-looking but bogus key and a false "vulnerable" verdict. The confirmable leak only came from the PoC whose `check` stage first proves the stale range at a concrete offset, so I treat any key as unverified until a forged token is accepted by the server. That server-side acceptance check is the real proof, not the tool's own optimism.
+> **Warning:** An earlier attempt with an unrelated "IIS2Bleed" toolkit returned a plausible-looking but bogus key and a false "vulnerable" verdict. The confirmable leak only came from the PoC whose `check` stage first proves the stale range at a concrete offset, so I treat any key as unverified until a forged token is accepted by the server. That server-side acceptance check is the real proof, not the tool's own optimism.
 
 ## 3. Forging `__VIEWSTATE` for code execution
 
@@ -339,8 +338,7 @@ Hash : 139FF9805569A6AB33CB558C31A26E05720DAC6B9BBEE0E1D498A9097DED92C5
 
 Running `systeminfo` from both the `sarah` and `svc_web` shells, including after killing the cached `WmiPrvSE` processes, still produced no `NETWORK SERVICE` callback and no marker entry. To separate "the trigger is dead" from "the payload is broken", I loaded the DLL directly through `LoadLibrary` from the `sarah` shell; the callback executed there and then, which proves the DLL is good and it is the load path that never happens. `SigmaPotato` was staged as the fallback `SeImpersonatePrivilege` step but was never reached, because the primitive that did work made it unnecessary.
 
-> [!IMPORTANT]
-> Two facts have to hold to call a DLL hijack dead on a specific build: the file must be written with the intended contents (verified by hash), and the load must be attempted in a context that would reveal success. Here the hash matched and the load was attempted repeatedly, including against a cold `WmiPrvSE`, so the conclusion is about the load path and not about the copy.
+> **Important:** Two facts have to hold to call a DLL hijack dead on a specific build: the file must be written with the intended contents (verified by hash), and the load must be attempted in a context that would reveal success. Here the hash matched and the load was attempted repeatedly, including against a cold `WmiPrvSE`, so the conclusion is about the load path and not about the copy.
 
 ## 8. Reading `root.txt` with the copy primitive
 
