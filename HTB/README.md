@@ -15,7 +15,7 @@ Syntropy Security documents practical offensive security research, penetration t
 
 ***
 
-Independent research. Practical methodology.**Walkthroughs:**
+**Hack The Box** **Walkthroughs:**
 
 * [Connected](Connected/)
 * [DarkTrust](DarkTrust/)
